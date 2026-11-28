@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Для мамули</title>
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:'Cormorant Garamond',Georgia,serif;color:#8a2f54;overflow-x:hidden;
+  background:linear-gradient(135deg,#fff7fa,#ffdbe8,#fffdfb,#ffcfe0);background-size:300% 300%;animation:bg 14s ease infinite}
+@keyframes bg{50%{background-position:100% 100%}}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+main{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px 16px;text-align:center;overflow:hidden}
+main>*{grid-area:1/1}
+button{font:inherit;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent}
+
+#cover{background:none;color:inherit;transition:opacity .6s,transform .6s}
+.heart{display:block;font-size:clamp(110px,34vw,180px);line-height:1;color:#f0699b;filter:drop-shadow(0 12px 22px #f0699b66);animation:beat 1.4s ease-in-out infinite}
+@keyframes beat{0%,40%,100%{transform:scale(1)}20%{transform:scale(1.12)}}
+.hint{display:block;margin-top:18px;font-size:26px;font-style:italic}
+.open #cover{opacity:0;transform:scale(1.6);pointer-events:none;visibility:hidden;transition:opacity .6s,transform .6s,visibility 0s .6s}
+
+#card{width:min(620px,100%);padding:44px 22px 36px;border-radius:260px 260px 28px 28px;background:#ffffffc7;
+  box-shadow:0 24px 70px #c9457830,inset 0 0 0 8px #fff,inset 0 0 0 10px #f7b6cd;
+  visibility:hidden;opacity:0;transform:translateY(40px) scale(.94)}
+.open #card{visibility:visible;opacity:1;transform:none;transition:opacity 1s .35s,transform 1s .35s,visibility 0s .35s}
+.flower{font-size:52px;color:#f48fb1;animation:spin 12s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{font-family:'Marck Script',cursive;font-weight:400;line-height:1.15;margin:14px 0 18px}
+h1 span{display:block}
+h1 .top{font-size:clamp(34px,9.5vw,56px)}
+h1 .big{font-size:clamp(46px,14vw,88px);color:#d9437a}
+h1 i{display:inline-block;font-style:normal;opacity:0}
+.open h1 i{animation:letter .7s forwards}
+@keyframes letter{from{opacity:0;transform:translateY(24px) scale(.6)}to{opacity:1;transform:none}}
+.wish{font-size:clamp(21px,5.6vw,25px);line-height:1.45;max-width:430px;margin:0 auto;min-height:6em;transition:opacity .35s}
+.wish.fade{opacity:0}
+#more{margin-top:22px;padding:13px 30px;border-radius:50px;color:#fff;font-size:22px;background:linear-gradient(135deg,#f37aa8,#d9437a);box-shadow:0 8px 22px #d9437a55;transition:transform .2s}
+#more:hover{transform:translateY(-3px)}
+button:focus-visible{outline:3px solid #8a2f54;outline-offset:4px}
+@media (prefers-reduced-motion:reduce){body,.heart,.flower{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<main>
+  <button id="cover" type="button">
+    <span class="heart" aria-hidden="true">&#9829;&#xFE0E;</span>
+    <span class="hint">Мамуля, нажми на сердечко</span>
+  </button>
+  <section id="card">
+    <div class="flower" aria-hidden="true">&#10048;&#xFE0E;</div>
+    <h1 aria-label="С праздником, любимая мамуля!">
+      <span class="top" aria-hidden="true">С праздником,</span>
+      <span class="big" aria-hidden="true">любимая</span>
+      <span class="big" aria-hidden="true">мамуля!</span>
+    </h1>
+    <p class="wish" id="wish" aria-live="polite">Спасибо тебе за тепло, заботу и твою улыбку. Рядом с тобой всегда уютно и спокойно. Я очень тебя люблю!</p>
+    <button id="more" type="button">Ещё тёплые слова &#9829;&#xFE0E;</button>
+  </section>
+</main>
+<script>
+// Тёплые слова: можно менять и добавлять свои
+const wishes = [
+  "Пусть у тебя будет много поводов улыбаться и мало поводов волноваться.",
+  "Желаю тебе крепкого здоровья, радости и времени на всё, что ты любишь.",
+  "Ты самая лучшая. Спасибо, что ты у меня есть!",
+  "Пусть дома всегда будет тепло, а на душе светло, как весной.",
+  document.getElementById('wish').textContent
+];
+
+// Заголовок по буквам
+let n = 0;
+document.querySelectorAll('h1 span').forEach(line => {
+  const words = line.textContent.split(' ');
+  line.textContent = '';
+  words.forEach((word, w) => {
+    const box = document.createElement('b');
+    box.style.cssText = 'display:inline-block;font-weight:400';
+    for (const ch of word) {
+      const i = document.createElement('i');
+      i.textContent = ch;
+      i.style.animationDelay = (0.9 + n++ * 0.07) + 's';
+      box.append(i);
+    }
+    line.append(box, w < words.length - 1 ? ' ' : '');
+  });
+});
+
+// Лепестки, сердечки и салют
+const cv = document.getElementById('fx'), ctx = cv.getContext('2d');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const colors = ['#ff9dbd','#ffc2d6','#f0699b','#ffffff','#ffb3cb'];
+const rnd = (a, b) => a + Math.random() * (b - a);
+let W, H, burst = [];
+function resize(){
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * d; cv.height = H * d; ctx.setTransform(d,0,0,d,0,0);
+}
+addEventListener('resize', resize); resize();
+
+const petal = () => ({x:rnd(0,W), y:rnd(-H,0), s:rnd(6,13), vy:rnd(.5,1.4), a:rnd(0,6.3), va:rnd(-.03,.03), c:colors[rnd(0,colors.length)|0], heart:Math.random()<.2});
+const petals = Array.from({length: calm ? 0 : 45}, petal);
+
+function draw(p, alpha){
+  ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a); ctx.globalAlpha = alpha; ctx.fillStyle = p.c;
+  ctx.beginPath();
+  const s = p.s;
+  if (p.heart){
+    ctx.moveTo(0,s*.8);
+    ctx.bezierCurveTo(-s*1.5,-s*.2,-s*.7,-s*1.2,0,-s*.4);
+    ctx.bezierCurveTo(s*.7,-s*1.2,s*1.5,-s*.2,0,s*.8);
+  } else {
+    ctx.moveTo(0,-s);
+    ctx.bezierCurveTo(s,-s*.5,s*.6,s,0,s);
+    ctx.bezierCurveTo(-s*.6,s,-s,-s*.5,0,-s);
+  }
+  ctx.fill(); ctx.restore();
+}
+function explode(x, y, count){
+  if (calm) return;
+  for (let i=0;i<count;i++){
+    const t = rnd(0,6.283), v = rnd(2,9);
+    burst.push({x, y, vx:Math.cos(t)*v, vy:Math.sin(t)*v-2, s:rnd(5,12), a:rnd(0,6.3), c:colors[rnd(0,3)|0], heart:true, life:1});
+  }
+}
+(function tick(){
+  ctx.clearRect(0,0,W,H);
+  for (const p of petals){
+    p.y += p.vy; p.a += p.va; p.x += Math.sin(p.a)*.7;
+    if (p.y > H+20) Object.assign(p, petal(), {y:-20});
+    draw(p, .75);
+  }
+  burst = burst.filter(p => p.life > 0);
+  for (const p of burst){
+    p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy = p.vy*.97 + .15; p.life -= .012;
+    draw(p, Math.max(p.life,0));
+  }
+  requestAnimationFrame(tick);
+})();
+
+document.getElementById('cover').addEventListener('click', () => {
+  document.body.classList.add('open');
+  explode(W/2, H/2, 110);
+});
+let k = 0, busy = false;
+document.getElementById('more').addEventListener('click', e => {
+  explode(e.clientX || W/2, e.clientY || H*.75, 40);
+  if (busy) return;
+  busy = true;
+  const el = document.getElementById('wish');
+  el.classList.add('fade');
+  setTimeout(() => { el.textContent = wishes[k++ % wishes.length]; el.classList.remove('fade'); busy = false; }, 350);
+});
+</script>
+</body>
+</html>
